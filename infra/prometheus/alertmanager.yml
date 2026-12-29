@@ -1,0 +1,12 @@
+route:
+  group_by: ["alertname", "service"]
+  group_wait: 5s
+  group_interval: 15s
+  repeat_interval: 5m
+  receiver: "incident-ai-webhook"
+
+receivers:
+  - name: "incident-ai-webhook"
+    webhook_configs:
+      - url: "http://backend:8000/api/v1/webhooks/alertmanager"
+        send_resolved: true

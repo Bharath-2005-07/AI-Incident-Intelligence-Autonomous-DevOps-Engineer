@@ -1,0 +1,14 @@
+[project]
+name = "target-orders-service"
+version = "0.1.0"
+description = "Instrumented sample microservice with chaos/fault injection for testing AI Incident Intelligence"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "prometheus-fastapi-instrumentator>=7.0.0",
+    "opentelemetry-api>=1.27.0",
+    "opentelemetry-sdk>=1.27.0",
+    "opentelemetry-exporter-otlp>=1.27.0",
+    "opentelemetry-instrumentation-fastapi>=0.48b0",
+]
