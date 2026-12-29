@@ -125,3 +125,12 @@ class DeploymentOut(BaseModel):
 class TrivyScanIn(BaseModel):
     service_name: str
     report: dict = Field(default_factory=dict)
+
+
+class SecurityThreatCheckIn(BaseModel):
+    service_name: str
+    tech_stack: list[str] = Field(default_factory=list, min_length=1)
+    requirements: list[str] = Field(default_factory=list)
+    sample_logs: list[str] = Field(default_factory=list)
+    sync_live_feeds: bool = False
+    top_k: int = Field(default=6, ge=1, le=20)

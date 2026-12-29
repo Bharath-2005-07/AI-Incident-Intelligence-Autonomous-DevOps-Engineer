@@ -19,6 +19,20 @@ Interactive OpenAPI Docs: `http://localhost:8000/docs`
 | `POST` | `/api/v1/incidents/{incident_id}/correlate` | Correlate incident with recent deployments & K8s health |
 | `POST` | `/api/v1/incidents/{incident_id}/analyze` | Run LangGraph AI Root Cause Analysis & propose remediations |
 | `GET` | `/api/v1/incidents/{incident_id}/actions` | List proposed/executed remediation actions for an incident |
+| `POST` | `/api/v1/incidents/{incident_id}/postmortem` | Generate blameless Markdown post-incident report |
+| `GET` | `/api/v1/incidents/{incident_id}/postmortem` | Retrieve generated post-incident report |
+
+## Human-in-the-Loop (HITL) Approvals
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/v1/approvals/pending` | List all remediation actions awaiting approval |
+| `POST` | `/api/v1/approvals/{action_id}/approve` | Approve & execute remediation action |
+| `POST` | `/api/v1/approvals/{action_id}/reject` | Reject remediation action with audit reason |
+
+## Security Threat RAG
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `POST` | `/api/v1/security/threat-check` | Retrieve project-specific OWASP/CSRF/trending threats via RAG & scan logs |
 
 ## Telemetry & Event Webhooks
 | Method | Endpoint | Description |

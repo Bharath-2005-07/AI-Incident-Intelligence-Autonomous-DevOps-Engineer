@@ -5,9 +5,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
-from app.models.incident import Incident, RemediationAction
+from app.models.incident import Incident, RemediationAction, TelemetryEvent
 from app.schemas.incident import IncidentCreate, IncidentOut, RemediationActionOut
 from app.services.agents import RCAService
+from app.services.reports import PostmortemGenerator
 
 router = APIRouter(prefix="/api/v1/incidents", tags=["Incidents"])
 rca_service = RCAService()
@@ -75,3 +76,45 @@ async def list_incident_actions(
         .order_by(RemediationAction.created_at.desc())
     )
     return list(result.scalars().all())
+
+
+@router.post("/{incident_id}/postmortem")
+async def generate_postmortem(
+    incident_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Generate and persist a blameless Markdown post-incident report."""
+    incident = await db.get(Incident, incident_id)
+    if not incident:
+        raise HTTPException(status_code=404, detail="Incident not found")
+
+    ev_res = await db.execute(
+        select(TelemetryEvent)
+        .where(TelemetryEvent.incident_id == incident_id)
+        .order_by(TelemetryEvent.created_at.asc())
+    )
+    act_res = await db.execute(
+        select(RemediationAction)
+        .where(RemediationAction.incident_id == incident_id)
+        .order_by(RemediationAction.created_at.asc())
+    )
+    md = PostmortemGenerator.generate_markdown(
+        incident, list(ev_res.scalars().all()), list(act_res.scalars().all())
+    )
+    incident.postmortem_markdown = md
+    await db.commit()
+    return {"incident_id": str(incident.id), "postmortem_markdown": md}
+
+
+@router.get("/{incident_id}/postmortem")
+async def get_postmortem(
+    incident_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Retrieve the generated post-incident report (or generate on demand if missing)."""
+    incident = await db.get(Incident, incident_id)
+    if not incident:
+        raise HTTPException(status_code=404, detail="Incident not found")
+    if not incident.postmortem_markdown:
+        return await generate_postmortem(incident_id, db)
+    return {"incident_id": str(incident.id), "postmortem_markdown": incident.postmortem_markdown}
