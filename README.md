@@ -45,7 +45,7 @@ flowchart LR
 | **Phase 4** | LangGraph AI Root Cause Analysis (RCA) & Remediation Planner | Completed |
 | **Phase 5** | Human-in-the-Loop (HITL) Execution & Postmortem Report Generator | Completed |
 | **Phase 6** | React + Vite + Tailwind Incident Command Dashboard | Completed |
-| **Phase 7** | Kubernetes Production Manifests, RBAC & CI/CD Pipeline | Upcoming |
+| **Phase 7** | Kubernetes Production Manifests, RBAC & CI/CD Pipeline | Completed |
 
 ---
 
@@ -74,6 +74,7 @@ cd backend
 
 ## Documentation
 
+- [End-to-End Working & Deployment Guide](docs/END_TO_END_GUIDE.md)
 - [System Architecture & ER Diagrams](docs/ARCHITECTURE.md)
 - [API Reference](docs/API_REFERENCE.md)
 - [Operations & Developer Runbook](docs/RUNBOOK.md)

@@ -98,5 +98,14 @@ services:
       otel-collector:
         condition: service_started
 
+  frontend:
+    build:
+      context: ../frontend
+    container_name: ai-sre-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
 volumes:
   postgres_data:

@@ -1,0 +1,66 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: incident-ai-secrets
+  namespace: incident-ai
+type: Opaque
+stringData:
+  postgres-password: "change-me-in-production"
+  gemini-api-key: ""
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: incident-ai-backend
+  namespace: incident-ai
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: incident-ai-backend
+  template:
+    metadata:
+      labels:
+        app: incident-ai-backend
+    spec:
+      serviceAccountName: incident-ai-sre-agent
+      containers:
+        - name: backend
+          image: ai-incident-intelligence-backend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: DATABASE_URL
+              value: postgresql+asyncpg://incident_ai:change-me-in-production@postgres:5432/incident_intelligence
+            - name: LLM_PROVIDER
+              value: gemini
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: incident-ai-secrets
+                  key: gemini-api-key
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: incident-ai
+spec:
+  selector:
+    app: incident-ai-backend
+  ports:
+    - port: 8000
+      targetPort: 8000
