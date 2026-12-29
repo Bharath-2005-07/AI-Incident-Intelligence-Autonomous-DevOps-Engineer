@@ -17,6 +17,8 @@ Interactive OpenAPI Docs: `http://localhost:8000/docs`
 | `POST` | `/api/v1/incidents` | Manually create an incident |
 | `GET` | `/api/v1/incidents/{incident_id}` | Get incident details by UUID |
 | `POST` | `/api/v1/incidents/{incident_id}/correlate` | Correlate incident with recent deployments & K8s health |
+| `POST` | `/api/v1/incidents/{incident_id}/analyze` | Run LangGraph AI Root Cause Analysis & propose remediations |
+| `GET` | `/api/v1/incidents/{incident_id}/actions` | List proposed/executed remediation actions for an incident |
 
 ## Telemetry & Event Webhooks
 | Method | Endpoint | Description |

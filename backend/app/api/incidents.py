@@ -5,10 +5,12 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
-from app.models.incident import Incident
-from app.schemas.incident import IncidentCreate, IncidentOut
+from app.models.incident import Incident, RemediationAction
+from app.schemas.incident import IncidentCreate, IncidentOut, RemediationActionOut
+from app.services.agents import RCAService
 
 router = APIRouter(prefix="/api/v1/incidents", tags=["Incidents"])
+rca_service = RCAService()
 
 
 @router.get("", response_model=list[IncidentOut])
@@ -46,3 +48,30 @@ async def get_incident(
     if not incident:
         raise HTTPException(status_code=404, detail="Incident not found")
     return incident
+
+
+@router.post("/{incident_id}/analyze")
+async def analyze_incident(
+    incident_id: uuid.UUID,
+    namespace: str = "default",
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Run LangGraph AI Root Cause Analysis and propose remediations awaiting approval."""
+    incident = await db.get(Incident, incident_id)
+    if not incident:
+        raise HTTPException(status_code=404, detail="Incident not found")
+    return await rca_service.analyze_incident(db, incident, namespace=namespace)
+
+
+@router.get("/{incident_id}/actions", response_model=list[RemediationActionOut])
+async def list_incident_actions(
+    incident_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+) -> list[RemediationAction]:
+    """List all proposed or executed remediation actions for an incident."""
+    result = await db.execute(
+        select(RemediationAction)
+        .where(RemediationAction.incident_id == incident_id)
+        .order_by(RemediationAction.created_at.desc())
+    )
+    return list(result.scalars().all())
