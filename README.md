@@ -74,6 +74,7 @@ cd backend
 
 ## Documentation
 
+- [Executive & Engineering Deep-Dive (Architecture & Design Rationale)](docs/EXECUTIVE_ENGINEERING_DEEPDIVE.md)
 - [End-to-End Working & Deployment Guide](docs/END_TO_END_GUIDE.md)
 - [Real-Environment Testing & Project Integration Guide](docs/TESTING_AND_INTEGRATION_GUIDE.md)
 - [System Architecture & ER Diagrams](docs/ARCHITECTURE.md)

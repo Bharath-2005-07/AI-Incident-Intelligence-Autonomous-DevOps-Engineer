@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 from typing import Any, TypedDict
 
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -148,8 +149,18 @@ async def root_cause_analysis(state: RCAState) -> RCAState:
                 SystemMessage(content="You are an expert Staff SRE & DevSecOps Root Cause Analyst."),
                 HumanMessage(content=prompt),
             ])
-            raw = str(resp.content).strip().removeprefix("```json").removesuffix("```").strip()
-            parsed = json.loads(raw)
+            content = resp.content
+            if isinstance(content, list):
+                raw = "".join(
+                    part.get("text", "") if isinstance(part, dict) else str(part)
+                    for part in content
+                )
+            else:
+                raw = str(content)
+            match = re.search(r"\{.*\}", raw, re.DOTALL)
+            if not match:
+                raise ValueError("No JSON object found in LLM response")
+            parsed = json.loads(match.group(0))
             summary = str(parsed.get("root_cause_summary", "AI RCA completed"))
             conf = float(parsed.get("confidence", 0.8))
             causes = list(parsed.get("root_causes", [{"cause": summary, "confidence": conf}]))
