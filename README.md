@@ -75,6 +75,7 @@ cd backend
 ## Documentation
 
 - [End-to-End Working & Deployment Guide](docs/END_TO_END_GUIDE.md)
+- [Real-Environment Testing & Project Integration Guide](docs/TESTING_AND_INTEGRATION_GUIDE.md)
 - [System Architecture & ER Diagrams](docs/ARCHITECTURE.md)
 - [API Reference](docs/API_REFERENCE.md)
 - [Operations & Developer Runbook](docs/RUNBOOK.md)
